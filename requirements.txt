@@ -1,0 +1,8 @@
+ultralytics>=8.4.0
+ncnn
+opencv-python
+numpy
+lap
+fastapi
+uvicorn[standard]
+easyocr   # optional: plate text; without it plates are only photographed
