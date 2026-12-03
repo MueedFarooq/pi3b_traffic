@@ -10,6 +10,7 @@ import queue
 import re
 import threading
 import time
+import warnings
 from collections import deque
 from itertools import count
 from pathlib import Path
@@ -19,6 +20,10 @@ import cv2
 from .config import Settings
 
 log = logging.getLogger("plates")
+
+# Harmless notices from inside EasyOCR / PyTorch that read like failures in the server log.
+warnings.filterwarnings("ignore", message=r"torch\.quantize_per_tensor.*deprecated", category=UserWarning)
+warnings.filterwarnings("ignore", message=r"'pin_memory' argument is set as true", category=UserWarning)
 
 # classes of the seatbelt classifier that mean "no belt" (names are normalised first)
 NO_BELT_PREFIXES = ("no", "not", "without")
@@ -90,8 +95,16 @@ class PlateReader:
                 except ImportError:
                     pass
                 import easyocr
+                import torch
+                # Some builds (macOS arm64) start with no quantization engine selected. EasyOCR then
+                # fails to quantize and silently keeps the float model, so select one first.
+                engines = torch.backends.quantized.supported_engines
+                if torch.backends.quantized.engine == "none" and "qnnpack" in engines:
+                    torch.backends.quantized.engine = "qnnpack"
                 self.ocr = easyocr.Reader(["en"], gpu=False, verbose=False)
-                log.info("OCR ready (EasyOCR)")
+                int8 = any(".quantized." in type(m).__module__ for m in self.ocr.recognizer.modules())
+                log.info("OCR ready (EasyOCR, recognizer %s, engine %s)",
+                         "int8" if int8 else "float32", torch.backends.quantized.engine)
             except Exception as e:  # noqa: BLE001
                 log.warning("OCR unavailable (%s); plates will be photographed but not read", e)
 
