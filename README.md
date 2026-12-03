@@ -105,16 +105,16 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Add the model weights
+### 2. Model weights and test videos
 
-Weights and videos are **not stored in this repository**. Copy your own into these paths:
+These are included in the repository, so there is nothing extra to download:
 
-| File | Purpose | Required |
-|---|---|---|
-| `best_ncnn_model/model.ncnn.bin` | Vehicle detector weights (the other NCNN files are in the repo) | Yes |
-| `licence_plat_model/best.pt` | Licence-plate detector | No. Without it there is no plate reading. |
-| `seat-belt-classification_model/best.pt` | Seatbelt classifier | No. Without it there is no seatbelt check. |
-| `video/*.mp4` | Test videos | Only for file input |
+| Path | Purpose |
+|---|---|
+| `best_ncnn_model/` | Vehicle detector |
+| `licence_plat_model/best.pt` | Licence-plate detector |
+| `seat-belt-classification_model/best.pt` | Seatbelt classifier |
+| `video/` | Test videos |
 
 The folder name `licence_plat_model` is spelled that way in the code.
 

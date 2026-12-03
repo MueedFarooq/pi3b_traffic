@@ -92,6 +92,12 @@ video/*.mkv
 *.mov
 *.mkv
 
+# Exceptions: the weights and demo videos this project needs are kept in the repo
+!best_ncnn_model/model.ncnn.bin
+!licence_plat_model/best.pt
+!seat-belt-classification_model/best.pt
+!video/*.mp4
+
 # Temporary captures / OCR debug dumps
 captures/
 plates/
